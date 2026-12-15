@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Educat Life — Görsel karşılaştırma</title>
+<style>
+  body{margin:0;background:#e6edf1}
+  main{display:flex;gap:12px;width:max-content;transform-origin:top left}
+  iframe,img{display:block;border:0;background:white}
+</style>
+<main></main>
+<script>
+const frame = (w,h) => {
+  const element=document.createElement('iframe')
+  element.width=w
+  element.height=h
+  element.src='/'
+  return element
+}
+const wrap=document.querySelector('main')
+const mode=location.search.slice(1)
+if(mode==='mobil') {
+  wrap.append(frame(390,844),frame(320,640),frame(768,1024))
+} else if(mode==='gecis' || mode==='telefon') {
+  const phone=mode==='telefon'
+  const w=phone ? 390 : 1436, h=phone ? 844 : 900
+  const crop=document.createElement('div')
+  crop.style.cssText='height:442px;overflow:hidden;'
+  const live=frame(w,h)
+  live.style.transform='translateY(-120px)'
+  live.addEventListener('load',()=>{
+    const doc=live.contentDocument
+    const position=()=>{
+      const scene=doc.getElementById('baslangic')
+      if (!scene) return
+      whenReady.disconnect()
+      doc.fonts.ready.then(()=>{
+        live.contentWindow.scrollTo({top:scene.offsetHeight-317,behavior:'instant'})
+      })
+    }
+    const whenReady=new MutationObserver(position)
+    whenReady.observe(doc, {childList:true,subtree:true})
+    position()
+  })
+  crop.append(live)
+  if(!phone){
+    const before=new Image(1436,442)
+    before.src='gecis-once.png'
+    wrap.append(before)
+  }
+  wrap.append(crop)
+} else if (mode==='laptop'){
+  wrap.append(frame(1280,800),frame(1024,768))
+} else if (mode==='genis') {
+  wrap.append(frame(1920,1080))
+} else {
+  const ref=new Image(1470,709)
+  ref.src='referans.png'
+  wrap.append(ref,frame(1470,709))
+}
+const resize=()=>wrap.style.transform='scale('+Math.min(1,innerWidth/wrap.offsetWidth)+')'
+window.addEventListener('resize',resize)
+resize()
+</script>
+</html>
