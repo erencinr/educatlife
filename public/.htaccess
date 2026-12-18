@@ -1,0 +1,6 @@
+# Natro (Apache) için: var olmayan sayfa adresleri index.html'e düşsün (SPA fallback)
+DirectoryIndex index.html
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]
